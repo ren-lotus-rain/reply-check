@@ -500,6 +500,10 @@ def check_more(user, reply):
     # 相手が複数行なのに返信が一文だけで短い
     if user and user.count("\n") >= 2 and len(sentences(r)) <= 1 and len(r) < 40:
         probs.append("相手の分量に対して返信が薄い")
+    if "イブの夜" in r or "夜のイブ" in r:
+        probs.append("重言の可能性")
+    if re.search(r'[0-9０-９]+点', r) and not any(k in r for k in ["点満点", "／", "/", "基準"]):
+        probs.append("点数の前提が書かれていない可能性")
     # 同じ語の繰り返し（定型の水増し）
     words = re.findall(r'[ぁ-んァ-ヶ一-龥]{3,}', r)
     if words and Counter(words).most_common(1)[0][1] >= 5:
