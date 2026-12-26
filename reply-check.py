@@ -504,6 +504,17 @@ def check_more(user, reply):
         probs.append("重言の可能性")
     if re.search(r'[0-9０-９]+点', r) and not any(k in r for k in ["点満点", "／", "/", "基準"]):
         probs.append("点数の前提が書かれていない可能性")
+    # 曖昧さ：意味は決めず、聞き返し候補として形だけ拾う
+    if re.search(r'には[^。]{0,12}(でき|勝て|かて|無理)', r) and not re.search(r'(僕|私|君|あなた|彼|彼女)は', r):
+        probs.append("主語と目的語が省略され、解釈が逆になる可能性")
+    if re.match(r'^(それ|あれ|これ)(は|が|を|に|で|も|、)', r):
+        probs.append("指示代名詞の指す先が曖昧な可能性")
+    if re.search(r'(みんな|全部|全員|いつも)[^。]{0,16}(ない|ません)', r):
+        probs.append("否定の範囲が曖昧な可能性")
+    if re.search(r'(後で|あとで|今度)', r) and not re.search(r'([0-9０-９]+月|[0-9０-９]+日|[0-9０-９]+時|午前|午後|朝|昼|夜|明日|今日)', r):
+        probs.append("時間の基準が曖昧な可能性")
+    if re.search(r'(より|の方が|ほうが)', r) and not re.search(r'(より|の方が|ほうが)[^。]{0,8}(君|僕|私|あなた|彼|彼女|前|今|昨日|今日)', r) and "より" not in r.split("より")[0][-12:]:
+        probs.append("比較の相手が曖昧な可能性")
     # 同じ語の繰り返し（定型の水増し）
     words = re.findall(r'[ぁ-んァ-ヶ一-龥]{3,}', r)
     if words and Counter(words).most_common(1)[0][1] >= 5:
